@@ -14,6 +14,8 @@
 4. A reviewer outside implementation follows the README from a clean checkout, exercises the controls, and records the browser and revision.
 5. A physicist reviews the explanations, an aerospace engineer reviews the presentation, and a visitor can match each label to the relevant source.
 
+For the visitor check, ask the participant to answer the three exhibit questions before revealing the answers. Record which labels they found unassisted, whether they could locate each source, and where they hesitated. Then let them open the answers and note whether the explanation resolved the confusion. Report anonymous observations or aggregate counts.
+
 ## Public source catalog
 
 | ID | Primary source and locator | Supported use | Reuse |

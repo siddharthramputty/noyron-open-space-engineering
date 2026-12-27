@@ -23,6 +23,9 @@
     dt button { background: transparent; border: 0; padding: 0 .3rem; font-weight: inherit; }
     dt button[aria-pressed="true"] { background: #203c39; text-decoration: underline; }
     dd { margin: .25rem 0 1.2rem; }
+    details { border-top: 1px solid #476661; padding: .7rem 0; }
+    summary { cursor: pointer; }
+    details p { margin: .45rem 0 0; }
     @media (max-width: 720px) { .layout { grid-template-columns: minmax(0, 1fr); } }
   </style>
 </head>
@@ -64,6 +67,22 @@
       </ul>
     </section>
   </main>
+  <section aria-labelledby="learning-check">
+    <h2 id="learning-check">Check your understanding</h2>
+    <p>Try each question with the model before opening the answer.</p>
+    <details>
+      <summary>Which section covers the payload during ascent?</summary>
+      <p>The gold payload fairing. Select its label to find it on the model, then see the <a href="#s1-fairing">fairing source</a>.</p>
+    </details>
+    <details>
+      <summary>Which stage continues the flight after separation?</summary>
+      <p>The blue upper stage. See the <a href="#s1-upper">upper stage source</a>.</p>
+    </details>
+    <details>
+      <summary>Which stage carries the upper section early in flight?</summary>
+      <p>The green lower stage. See the <a href="#s1-lower">lower stage source</a>.</p>
+    </details>
+  </section>
   <script>
     const canvas = document.querySelector("#model");
     const context = canvas.getContext("2d");
