@@ -19,3 +19,5 @@ Open [index.html](index.html) in a modern browser. The exhibit runs offline and 
 ## Contribution workstreams
 
 Open issues for physics education, aerospace interpretation, geometry, source provenance, browser engineering and CI, accessibility, and independent review. Each issue should state the expected artifact, owner, reviewer, and evidence required to close it. Propose shared interface changes in a linked issue with the affected workstreams. Record decisions and unresolved evidence gaps in the release notes.
+
+Start with the [first exhibit review](https://github.com/siddharthramputty/noyron-open-space-engineering/issues/1). Use the review issue template to file a reproduction result or a finding from one of the review perspectives listed in REVIEW.md. Use the workstream proposal template for a new contribution.

@@ -1,0 +1,35 @@
+name: Exhibit review
+description: Record an independent reproduction, content review, or visitor finding.
+title: "Exhibit review: "
+body:
+  - type: input
+    id: revision
+    attributes:
+      label: Commit or release reviewed
+      placeholder: Commit SHA or release tag
+    validations:
+      required: true
+  - type: dropdown
+    id: perspective
+    attributes:
+      label: Review perspective
+      options:
+        - Independent reproduction
+        - Physics explanation
+        - Aerospace presentation
+        - Accessibility
+        - First-time visitor
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: What you checked and observed
+      description: Include the browser and operating system for a reproduction. For a source check, include the primary source and exact locator. Link the applicable acceptance criterion in BRIEF.md.
+    validations:
+      required: true
+  - type: textarea
+    id: gaps
+    attributes:
+      label: Discrepancies or open questions
+      description: Include any checks that remain pending and steps to reproduce any problem.

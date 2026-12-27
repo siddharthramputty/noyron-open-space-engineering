@@ -1,0 +1,30 @@
+name: Workstream contribution
+description: Propose a bounded contribution to the exhibit.
+title: "Contribution: "
+body:
+  - type: dropdown
+    id: workstream
+    attributes:
+      label: Workstream
+      options:
+        - Physics education
+        - Aerospace interpretation
+        - Geometry
+        - Source provenance
+        - Browser engineering and CI
+        - Accessibility
+        - Independent review
+    validations:
+      required: true
+  - type: textarea
+    id: deliverable
+    attributes:
+      label: Deliverable and acceptance evidence
+      description: Identify the artifact, what a reviewer should verify, and any needed inputs or related issues.
+    validations:
+      required: true
+  - type: input
+    id: ownership
+    attributes:
+      label: Proposed contributor and reviewer
+      description: Record only confirmed ownership or indicate that the role is open.
