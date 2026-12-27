@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Noyron | Reading a rocket cutaway</title>
+  <style>
+    :root { color-scheme: dark; font: 17px/1.6 system-ui, sans-serif; color: #e7f5f4; background: #102321; }
+    body { max-width: 66rem; margin: auto; padding: clamp(1rem, 4vw, 3rem); }
+    h1 { font-size: clamp(2rem, 5vw, 4rem); line-height: 1.05; margin: .1em 0 .3em; }
+    h2 { margin-top: 0; }
+    header p { max-width: 48ch; color: #b8cfca; }
+    .layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(16rem, 2fr); gap: 2rem; margin-block: 2rem; }
+    figure { margin: 0; }
+    canvas { width: 100%; height: auto; display: block; background: #071a19; border: 1px solid #476661; border-radius: 1rem; cursor: grab; touch-action: pan-y; }
+    figcaption { margin-top: .6rem; color: #b8cfca; }
+    .controls { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .8rem; }
+    button { font: inherit; color: inherit; background: #203c39; border: 1px solid #7aa09a; border-radius: .35rem; padding: .25rem .65rem; cursor: pointer; }
+    a { color: #92e5d5; }
+    :focus-visible { outline: 3px solid #ffdc9a; outline-offset: 3px; }
+    dt { font-weight: 700; border-left: .35rem solid var(--key); padding-left: .6rem; }
+    dd { margin: .25rem 0 1.2rem; }
+    @media (max-width: 720px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+  </style>
+</head>
+<body>
+  <header>
+    <p>Noyron Open Space Engineering</p>
+    <h1>Reading a rocket cutaway</h1>
+    <p>Rotate this original exhibit model to see how three familiar sections fit together. The proportions are illustrative.</p>
+  </header>
+  <main class="layout">
+    <figure>
+      <canvas id="model" width="660" height="560" role="img" aria-label="Rotating display model with a gold payload fairing, blue upper stage and green lower stage">
+        Gold payload fairing above the blue upper stage and green lower stage.
+      </canvas>
+      <div class="controls" role="group" aria-label="Model rotation">
+        <button id="left">Rotate left</button>
+        <button id="right">Rotate right</button>
+        <button id="reset">Reset view</button>
+      </div>
+      <figcaption>Drag horizontally or use the rotation buttons. The open side is a diagram convention.</figcaption>
+    </figure>
+    <section aria-labelledby="labels">
+      <h2 id="labels">Parts of the model</h2>
+      <dl>
+        <dt style="--key:#ffca6d">Payload fairing</dt>
+        <dd>The cover around a payload during ascent. <a href="#s1">Source S1</a></dd>
+        <dt style="--key:#83d6ee">Upper stage</dt>
+        <dd>The section that continues the flight after separation from the lower stage. <a href="#s1">Source S1</a></dd>
+        <dt style="--key:#77d6ac">Lower stage</dt>
+        <dd>The first stage carries the upper section during the initial part of flight. <a href="#s1">Source S1</a></dd>
+      </dl>
+      <h2>Sources</h2>
+      <ul>
+        <li id="s1">S1. <a href="https://www.spacex.com/vehicles/falcon-9/">SpaceX Falcon 9 overview</a>, public example for staging and fairing labels.</li>
+        <li id="s2">S2. <a href="https://leap71.com/Noyron/">LEAP 71’s Noyron overview</a>, reference for design iteration and feedback.</li>
+      </ul>
+    </section>
+  </main>
+  <script>
+    const canvas = document.querySelector("#model");
+    const context = canvas.getContext("2d");
+    const initialAngle = 0.8;
+    let angle = initialAngle;
+    let drag = null;
+
+    // Illustration coordinates. Each pair gives the height and radius of a ring.
+    const sections = [
+      { rings: [[-175, 51], [-26, 51]], color: [119, 214, 172] },
+      { rings: [[-23, 49], [76, 49]], color: [131, 214, 238] },
+      { rings: [[79, 50], [116, 50], [149, 37], [181, 6]], color: [255, 202, 109] },
+    ];
+
+    function point([height, radius], azimuth) {
+      const depth = radius * Math.sin(azimuth);
+      return {
+        x: canvas.width / 2 + radius * Math.cos(azimuth) * 1.45,
+        y: canvas.height / 2 - height * 1.18 + depth * 0.32,
+        depth,
+      };
+    }
+
+    function draw() {
+      const faces = [];
+      const slices = 40;
+      const openArc = Math.PI / 2;
+      const sweep = 2 * Math.PI - openArc;
+
+      for (const { rings, color } of sections) {
+        for (let row = 1; row < rings.length; row += 1) {
+          for (let slice = 0; slice < slices; slice += 1) {
+            const start = angle + slice * sweep / slices;
+            const end = angle + (slice + 1) * sweep / slices;
+            const corners = [point(rings[row - 1], start), point(rings[row - 1], end),
+              point(rings[row], end), point(rings[row], start)];
+            const depth = corners.reduce((sum, corner) => sum + corner.depth, 0) / 4;
+            const light = 0.65 + 0.29 * Math.sin((start + end) / 2);
+            faces.push({ corners, depth, fill: `rgb(${color.map(value => Math.round(value * light)).join(",")})` });
+          }
+        }
+      }
+
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      faces.sort((first, second) => first.depth - second.depth);
+      for (const { corners, fill } of faces) {
+        context.beginPath();
+        context.moveTo(corners[0].x, corners[0].y);
+        for (const corner of corners.slice(1)) context.lineTo(corner.x, corner.y);
+        context.closePath();
+        context.fillStyle = fill;
+        context.strokeStyle = fill;
+        context.lineWidth = 1.25;
+        context.fill();
+        context.stroke();
+      }
+    }
+
+    function rotate(amount) {
+      angle += amount;
+      draw();
+    }
+
+    document.querySelector("#left").addEventListener("click", () => rotate(-Math.PI / 8));
+    document.querySelector("#right").addEventListener("click", () => rotate(Math.PI / 8));
+    document.querySelector("#reset").addEventListener("click", () => {
+      angle = initialAngle;
+      draw();
+    });
+    canvas.addEventListener("pointerdown", event => {
+      if (drag || event.button !== 0) return;
+      drag = { pointerId: event.pointerId, lastX: event.clientX };
+      canvas.setPointerCapture(event.pointerId);
+    });
+    canvas.addEventListener("pointermove", event => {
+      if (drag?.pointerId !== event.pointerId) return;
+      rotate((event.clientX - drag.lastX) * 0.012);
+      drag.lastX = event.clientX;
+    });
+    canvas.addEventListener("lostpointercapture", event => {
+      if (drag?.pointerId === event.pointerId) drag = null;
+    });
+    draw();
+  </script>
+</body>
+</html>
