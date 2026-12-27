@@ -20,6 +20,8 @@
     a { color: #92e5d5; }
     :focus-visible { outline: 3px solid #ffdc9a; outline-offset: 3px; }
     dt { font-weight: 700; border-left: .35rem solid var(--key); padding-left: .6rem; }
+    dt button { background: transparent; border: 0; padding: 0 .3rem; font-weight: inherit; }
+    dt button[aria-pressed="true"] { background: #203c39; text-decoration: underline; }
     dd { margin: .25rem 0 1.2rem; }
     @media (max-width: 720px) { .layout { grid-template-columns: minmax(0, 1fr); } }
   </style>
@@ -45,16 +47,19 @@
     <section aria-labelledby="labels">
       <h2 id="labels">Parts of the model</h2>
       <dl>
-        <dt style="--key:#ffca6d">Payload fairing</dt>
-        <dd>The cover around a payload during ascent. <a href="#s1">Source S1</a></dd>
-        <dt style="--key:#83d6ee">Upper stage</dt>
-        <dd>The section that continues the flight after separation from the lower stage. <a href="#s1">Source S1</a></dd>
-        <dt style="--key:#77d6ac">Lower stage</dt>
-        <dd>The first stage carries the upper section during the initial part of flight. <a href="#s1">Source S1</a></dd>
+        <dt style="--key:#ffca6d"><button data-part="fairing" aria-pressed="false">Payload fairing</button></dt>
+        <dd>The cover around a payload during ascent. <a href="#s1-fairing">Fairing source</a></dd>
+        <dt style="--key:#83d6ee"><button data-part="upper" aria-pressed="false">Upper stage</button></dt>
+        <dd>The section that continues the flight after separation from the lower stage. <a href="#s1-upper">Upper stage source</a></dd>
+        <dt style="--key:#77d6ac"><button data-part="lower" aria-pressed="false">Lower stage</button></dt>
+        <dd>The first stage carries the upper section during the initial part of flight. <a href="#s1-lower">Lower stage source</a></dd>
       </dl>
       <h2>Sources</h2>
       <ul>
         <li id="s1">S1. <a href="https://www.spacex.com/vehicles/falcon-9/">SpaceX Falcon 9 overview</a>, public example for staging and fairing labels.</li>
+        <li id="s1-fairing">S1, Payload, Fairing. Describes the cover that protects a satellite during ascent.</li>
+        <li id="s1-upper">S1, Second stage. Describes the part that carries the payload after stage separation.</li>
+        <li id="s1-lower">S1, First stage and Interstage. Describes the lower stage and its connection to the second stage.</li>
         <li id="s2">S2. <a href="https://leap71.com/Noyron/">LEAP 71’s Noyron overview</a>, reference for design iteration and feedback.</li>
       </ul>
     </section>
@@ -64,13 +69,14 @@
     const context = canvas.getContext("2d");
     const initialAngle = 0.8;
     let angle = initialAngle;
+    let selectedPart = null;
     let drag = null;
 
     // Illustration coordinates. Each pair gives the height and radius of a ring.
     const sections = [
-      { rings: [[-175, 51], [-26, 51]], color: [119, 214, 172] },
-      { rings: [[-23, 49], [76, 49]], color: [131, 214, 238] },
-      { rings: [[79, 50], [116, 50], [149, 37], [181, 6]], color: [255, 202, 109] },
+      { part: "lower", rings: [[-175, 51], [-26, 51]], color: [119, 214, 172] },
+      { part: "upper", rings: [[-23, 49], [76, 49]], color: [131, 214, 238] },
+      { part: "fairing", rings: [[79, 50], [116, 50], [149, 37], [181, 6]], color: [255, 202, 109] },
     ];
 
     function point([height, radius], azimuth) {
@@ -88,7 +94,8 @@
       const openArc = Math.PI / 2;
       const sweep = 2 * Math.PI - openArc;
 
-      for (const { rings, color } of sections) {
+      for (const { part, rings, color } of sections) {
+        const emphasis = selectedPart && selectedPart !== part ? 0.5 : 1;
         for (let row = 1; row < rings.length; row += 1) {
           for (let slice = 0; slice < slices; slice += 1) {
             const start = angle + slice * sweep / slices;
@@ -96,7 +103,7 @@
             const corners = [point(rings[row - 1], start), point(rings[row - 1], end),
               point(rings[row], end), point(rings[row], start)];
             const depth = corners.reduce((sum, corner) => sum + corner.depth, 0) / 4;
-            const light = 0.65 + 0.29 * Math.sin((start + end) / 2);
+            const light = emphasis * (0.65 + 0.29 * Math.sin((start + end) / 2));
             faces.push({ corners, depth, fill: `rgb(${color.map(value => Math.round(value * light)).join(",")})` });
           }
         }
@@ -124,6 +131,16 @@
 
     document.querySelector("#left").addEventListener("click", () => rotate(-Math.PI / 8));
     document.querySelector("#right").addEventListener("click", () => rotate(Math.PI / 8));
+    const labels = document.querySelectorAll("[data-part]");
+    for (const label of labels) {
+      label.addEventListener("click", () => {
+        selectedPart = selectedPart === label.dataset.part ? null : label.dataset.part;
+        for (const button of labels) {
+          button.setAttribute("aria-pressed", String(button.dataset.part === selectedPart));
+        }
+        draw();
+      });
+    }
     document.querySelector("#reset").addEventListener("click", () => {
       angle = initialAngle;
       draw();
