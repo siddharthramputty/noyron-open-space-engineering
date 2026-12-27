@@ -4,7 +4,7 @@ Build an open computational engineering exhibit project designed to support cont
 
 The first release teaches visitors to read a simplified rocket cutaway, follow an engineering annotation to its public source, and understand how evidence changes a design through review. The interactive model is an original, nonfunctional illustration.
 
-Open [index.html](index.html) in a modern browser. The exhibit runs offline and has no build dependencies. The editable model, rendering code, and annotations are in that file. Use the rotation buttons or drag the model. See the [first exhibit brief](BRIEF.md) and [review scenarios](REVIEW.md).
+Open [index.html](index.html) in a modern browser. The exhibit runs offline and has no build dependencies. The editable model, rendering code, and annotations are in that file. Use the rotation buttons or drag the model. See the [first exhibit brief](BRIEF.md), [review scenarios](REVIEW.md), and [validation record](EVIDENCE.md).
 
 ## Seven-step design loop
 
